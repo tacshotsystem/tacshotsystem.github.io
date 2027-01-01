@@ -1,0 +1,1946 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="artifact-type" content="dashboard">
+  <meta name="design-style" content="neon_noir">
+  <title>TacShotSystem — 100% Offline Tactical & Airsoft Training Ecosystem</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Sora:wght@600;700;800&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      color-scheme: dark;
+
+      /* Page & surfaces: deep obsidian tactical hierarchy */
+      --background: #0A0C0E;
+      --surface-container-low: #0F1317;
+      --surface-container: #14191F;
+      --surface-container-high: #1B222A;
+      --surface-dim: #0D1013;
+
+      /* Text */
+      --on-surface: #E8EEF2;
+      --on-surface-variant: #95A3B3;
+      --on-surface-muted: #6C7A89;
+
+      /* Borders & lines */
+      --outline: #36424F;
+      --outline-variant: #1F2730;
+
+      /* Tactical HUD accents */
+      --primary: #00FF66;
+      --on-primary: #04150B;
+      --primary-container: #0A2E1B;
+      --on-primary-container: #A7FFD0;
+      --secondary: #38BDF8;
+      --tertiary: #F59E0B;
+      --error: #FF4D4D;
+      --on-error: #1A0000;
+
+      /* Semantic */
+      --positive: #00FF66;
+      --warning: #F59E0B;
+      --focus: #00FF66;
+
+      /* Data series */
+      --data-1: #00FF66;
+      --data-2: #38BDF8;
+      --data-3: #F59E0B;
+      --data-4: #95A3B3;
+      --data-context: #36424F;
+
+      /* Fonts */
+      --font-headline: 'Sora', sans-serif;
+      --font-body: 'Inter', sans-serif;
+      --font-label: 'Space Mono', monospace;
+
+      /* Type scale */
+      --display-size: clamp(2rem, 1.4rem + 2.4vw, 3.375rem);
+      --headline-size: clamp(1.375rem, 1.15rem + 0.9vw, 1.875rem);
+      --subhead-size: clamp(1.0625rem, 1rem + 0.35vw, 1.25rem);
+      --body-size: clamp(0.9375rem, 0.9rem + 0.15vw, 1rem);
+      --label-size: 0.75rem;
+
+      /* Shape: machined tactical corners */
+      --rounded: 0.25rem;
+      --rounded-lg: 0.5rem;
+      --rounded-full: 0.75rem;
+
+      /* Style effects */
+      --glow-text: 0 0 10px color-mix(in srgb, var(--primary) 55%, transparent);
+      --glow-primary: 0 0 20px color-mix(in srgb, var(--primary) 26%, transparent);
+      --glow-secondary: 0 0 16px color-mix(in srgb, var(--secondary) 28%, transparent);
+      --hud-border: 1px solid color-mix(in srgb, var(--primary) 28%, transparent);
+      --hud-border-lit: 1px solid color-mix(in srgb, var(--primary) 72%, transparent);
+      --hud-inset: inset 0 0 18px color-mix(in srgb, var(--primary) 6%, transparent);
+      --hairline: 1px solid var(--outline-variant);
+      --hairline-strong: 1px solid var(--outline);
+      --grid-line: color-mix(in srgb, var(--primary) 4.5%, transparent);
+      --grid-line-major: color-mix(in srgb, var(--primary) 8%, transparent);
+      --header-bg: color-mix(in srgb, var(--background) 88%, transparent);
+
+      /* Spacing scale (4pt base) */
+      --space-xs: 0.25rem;
+      --space-sm: 0.5rem;
+      --space-md: 1rem;
+      --space-lg: 1.5rem;
+      --space-xl: 2.5rem;
+      --space-2xl: 4rem;
+      --space-3xl: 6rem;
+
+      /* Motion */
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+      --dur-micro: 120ms;
+      --dur-short: 220ms;
+      --dur-long: 420ms;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+
+    html, body {
+      overflow-x: clip;
+      margin: 0;
+      padding: 0;
+      background-color: var(--background);
+      color: var(--on-surface);
+      font-family: var(--font-body);
+      font-size: var(--body-size);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Subtle tactical HUD grid overlay */
+    body {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      background-image:
+        linear-gradient(to right, var(--grid-line) 1px, transparent 1px),
+        linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px),
+        linear-gradient(to right, var(--grid-line-major) 1px, transparent 1px),
+        linear-gradient(to bottom, var(--grid-line-major) 1px, transparent 1px);
+      background-size: 32px 32px, 32px 32px, 160px 160px, 160px 160px;
+      background-position: top center;
+    }
+
+    a {
+      color: var(--primary);
+      text-decoration: none;
+    }
+
+    button {
+      font-family: inherit;
+      cursor: pointer;
+    }
+
+    :focus-visible {
+      outline: 2px solid var(--focus);
+      outline-offset: 2px;
+    }
+
+    /* Sticky tactical header */
+    .site-header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: var(--header-bg);
+      backdrop-filter: blur(12px);
+      border-bottom: var(--hairline);
+    }
+
+    .header-inner {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: var(--space-sm) var(--space-lg);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-md);
+      min-height: 4rem;
+    }
+
+    .brand-trigger {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-sm);
+      background: transparent;
+      border: 1px solid transparent;
+      border-radius: var(--rounded);
+      padding: var(--space-xs) var(--space-sm);
+      color: var(--on-surface);
+      transition: border-color var(--dur-micro) var(--ease-out), background-color var(--dur-micro) var(--ease-out);
+      min-height: 2.75rem;
+    }
+
+    .brand-trigger:hover {
+      border-color: var(--outline);
+      background-color: var(--surface-container-low);
+    }
+
+    .brand-logo-img {
+      width: 2.25rem;
+      height: 2.25rem;
+      object-fit: contain;
+      display: block;
+      border-radius: var(--rounded);
+      background-color: var(--surface-container);
+      border: var(--hud-border);
+      padding: 0.125rem;
+    }
+
+    .brand-title {
+      font-family: var(--font-headline);
+      font-weight: 800;
+      font-size: 1rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--on-surface);
+    }
+
+    .brand-title span {
+      color: var(--primary);
+    }
+
+    .main-nav {
+      display: flex;
+      align-items: center;
+      gap: var(--space-xs);
+      flex-wrap: wrap;
+    }
+
+    .nav-link {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.09em;
+      color: var(--on-surface-variant);
+      background: transparent;
+      border: 1px solid transparent;
+      border-radius: var(--rounded);
+      padding: var(--space-sm) var(--space-md);
+      min-height: 2.75rem;
+      display: inline-flex;
+      align-items: center;
+      transition: color var(--dur-micro) var(--ease-out),
+                  border-color var(--dur-micro) var(--ease-out),
+                  background-color var(--dur-micro) var(--ease-out),
+                  text-shadow var(--dur-micro) var(--ease-out);
+    }
+
+    .nav-link:hover {
+      color: var(--on-surface);
+      background-color: var(--surface-container-low);
+      border-color: var(--outline-variant);
+    }
+
+    .nav-link.is-active {
+      color: var(--primary);
+      border-color: color-mix(in srgb, var(--primary) 45%, transparent);
+      background-color: color-mix(in srgb, var(--primary) 8%, transparent);
+      text-shadow: var(--glow-text);
+    }
+
+    /* Main layout container */
+    .main-shell {
+      flex: 1 0 auto;
+      width: 100%;
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: var(--space-xl) var(--space-lg) var(--space-2xl);
+    }
+
+    .main-shell * { min-width: 0; }
+
+    .view-panel {
+      display: none;
+      animation: viewEnter var(--dur-short) var(--ease-out);
+    }
+
+    .view-panel.is-visible {
+      display: block;
+    }
+
+    @keyframes viewEnter {
+      from {
+        opacity: 0;
+        transform: translateY(6px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    /* Hero section */
+    .hero-block {
+      text-align: center;
+      padding: var(--space-xl) var(--space-md) var(--space-2xl);
+      border-bottom: var(--hairline);
+      margin-bottom: var(--space-2xl);
+      position: relative;
+    }
+
+    .hero-emblem-frame {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: var(--space-md);
+      border-radius: var(--rounded-lg);
+      background: var(--surface-container);
+      border: var(--hud-border);
+      box-shadow: var(--hud-inset), var(--glow-primary);
+      margin-bottom: var(--space-lg);
+    }
+
+    .hero-emblem-img {
+      width: 5.5rem;
+      height: 5.5rem;
+      object-fit: contain;
+      display: block;
+    }
+
+    .hero-kicker {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--primary);
+      margin: 0 0 var(--space-sm);
+    }
+
+    .hero-title {
+      font-family: var(--font-headline);
+      font-size: var(--display-size);
+      font-weight: 800;
+      line-height: 1.08;
+      letter-spacing: -0.025em;
+      text-transform: uppercase;
+      color: var(--on-surface);
+      margin: 0 0 var(--space-md);
+    }
+
+    .hero-title-accent {
+      color: var(--primary);
+      text-shadow: var(--glow-text);
+    }
+
+    .hero-tagline {
+      max-width: 62ch;
+      margin: 0 auto var(--space-lg);
+      color: var(--on-surface-variant);
+      font-size: var(--subhead-size);
+      line-height: 1.55;
+    }
+
+    .trust-pills {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: var(--space-sm);
+    }
+
+    .trust-pill {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--on-primary-container);
+      background-color: var(--surface-container);
+      border: var(--hud-border);
+      border-radius: var(--rounded);
+      padding: var(--space-xs) var(--space-md);
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+    }
+
+    .pill-dot {
+      width: 0.4375rem;
+      height: 0.4375rem;
+      border-radius: var(--rounded);
+      background-color: var(--primary);
+      display: inline-block;
+    }
+
+    /* Section headings */
+    .section-header {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: var(--space-md);
+      margin-bottom: var(--space-lg);
+    }
+
+    .section-label {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--primary);
+      margin: 0 0 var(--space-xs);
+    }
+
+    .section-title {
+      font-family: var(--font-headline);
+      font-size: var(--headline-size);
+      font-weight: 700;
+      line-height: 1.15;
+      letter-spacing: -0.02em;
+      color: var(--on-surface);
+      margin: 0;
+    }
+
+    .section-meta {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+    }
+
+    /* 8-App Ecosystem Grid */
+    .apps-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: var(--space-lg);
+      margin-bottom: var(--space-2xl);
+    }
+
+    .app-card {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: var(--space-md);
+      padding: var(--space-lg);
+      border-radius: var(--rounded-lg);
+      background: var(--surface-container);
+      border: var(--hairline-strong);
+      text-align: left;
+      transition: transform var(--dur-short) var(--ease-out),
+                  border-color var(--dur-short) var(--ease-out),
+                  box-shadow var(--dur-short) var(--ease-out),
+                  background-color var(--dur-short) var(--ease-out);
+    }
+
+    .app-card.is-active {
+      border: var(--hud-border);
+      box-shadow: var(--hud-inset);
+      cursor: pointer;
+    }
+
+    .app-card.is-active:hover,
+    .app-card.is-active:focus-visible {
+      transform: translateY(-3px);
+      background: var(--surface-container-high);
+      border: var(--hud-border-lit);
+      box-shadow: var(--hud-inset), var(--glow-primary);
+    }
+
+    .app-card.is-inactive {
+      background: var(--surface-dim);
+      border: var(--hairline);
+      opacity: 0.56;
+      filter: grayscale(45%);
+      cursor: default;
+    }
+
+    .app-card-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: var(--space-sm);
+    }
+
+    .app-icon-box {
+      width: 3.75rem;
+      height: 3.75rem;
+      border-radius: var(--rounded);
+      background: var(--surface-container-low);
+      border: var(--hairline-strong);
+      padding: var(--space-xs);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .app-card.is-active .app-icon-box {
+      border-color: color-mix(in srgb, var(--primary) 35%, transparent);
+    }
+
+    .app-icon-img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      display: block;
+    }
+
+    .app-status-group {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: var(--space-xs);
+    }
+
+    .status-badge {
+      font-family: var(--font-label);
+      font-size: 0.6875rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      padding: var(--space-xs) var(--space-sm);
+      border-radius: var(--rounded);
+      line-height: 1.2;
+      white-space: nowrap;
+    }
+
+    .status-badge.is-coming-soon {
+      color: var(--primary);
+      background: color-mix(in srgb, var(--primary) 12%, transparent);
+      border: 1px solid color-mix(in srgb, var(--primary) 50%, transparent);
+    }
+
+    .status-badge.is-free-tag {
+      color: var(--secondary);
+      background: color-mix(in srgb, var(--secondary) 12%, transparent);
+      border: 1px solid color-mix(in srgb, var(--secondary) 45%, transparent);
+    }
+
+    .status-badge.is-dev {
+      color: var(--tertiary);
+      background: color-mix(in srgb, var(--tertiary) 10%, transparent);
+      border: 1px solid color-mix(in srgb, var(--tertiary) 40%, transparent);
+    }
+
+    .status-badge.is-planned {
+      color: var(--on-surface-muted);
+      background: var(--surface-container-low);
+      border: var(--hairline);
+    }
+
+    .app-card-body {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+
+    .app-name {
+      font-family: var(--font-headline);
+      font-size: 1.1875rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      color: var(--on-surface);
+      margin: 0;
+    }
+
+    .app-role {
+      font-size: 0.9375rem;
+      color: var(--on-surface-variant);
+      margin: 0;
+      line-height: 1.45;
+    }
+
+    .app-card-footer {
+      padding-top: var(--space-sm);
+      border-top: var(--hairline);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+    }
+
+    .app-card.is-active .app-card-footer {
+      color: var(--primary);
+    }
+
+    .app-card.is-inactive .app-card-footer {
+      color: var(--on-surface-muted);
+    }
+
+    /* Architectural principles strip on Ecosystem view */
+    .pillars-section {
+      border-top: var(--hairline);
+      padding-top: var(--space-2xl);
+    }
+
+    .pillars-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: var(--space-lg);
+    }
+
+    .pillar-card {
+      background: var(--surface-container-low);
+      border: var(--hairline);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+    }
+
+    .pillar-kicker {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--secondary);
+      margin: 0 0 var(--space-xs);
+    }
+
+    .pillar-title {
+      font-family: var(--font-headline);
+      font-size: 1.125rem;
+      font-weight: 700;
+      color: var(--on-surface);
+      margin: 0 0 var(--space-sm);
+    }
+
+    .pillar-desc {
+      color: var(--on-surface-variant);
+      font-size: 0.9375rem;
+      margin: 0;
+      line-height: 1.55;
+    }
+
+    /* Sub-view shared layout */
+    .subview-topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: var(--space-md);
+      margin-bottom: var(--space-xl);
+    }
+
+    .btn-back {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--on-surface);
+      background: var(--surface-container);
+      border: var(--hairline-strong);
+      border-radius: var(--rounded);
+      padding: var(--space-sm) var(--space-md);
+      min-height: 2.75rem;
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-sm);
+      transition: border-color var(--dur-micro) var(--ease-out),
+                  color var(--dur-micro) var(--ease-out),
+                  box-shadow var(--dur-micro) var(--ease-out);
+    }
+
+    .btn-back:hover {
+      color: var(--primary);
+      border-color: var(--primary);
+      box-shadow: var(--glow-primary);
+    }
+
+    .detail-hero {
+      background: var(--surface-container);
+      border: var(--hud-border);
+      box-shadow: var(--hud-inset);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-xl);
+      display: flex;
+      align-items: center;
+      gap: var(--space-xl);
+      margin-bottom: var(--space-xl);
+    }
+
+    .detail-icon-wrap {
+      width: 6.5rem;
+      height: 6.5rem;
+      border-radius: var(--rounded-lg);
+      background: var(--surface-container-low);
+      border: var(--hud-border);
+      padding: var(--space-sm);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .detail-icon-img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      display: block;
+    }
+
+    .detail-badge-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-sm);
+      margin-bottom: var(--space-sm);
+    }
+
+    .detail-status-badge {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      padding: var(--space-xs) var(--space-md);
+      border-radius: var(--rounded);
+      color: var(--primary);
+      background: color-mix(in srgb, var(--primary) 12%, transparent);
+      border: 1px solid color-mix(in srgb, var(--primary) 55%, transparent);
+    }
+
+    .detail-status-badge.is-cyan {
+      color: var(--secondary);
+      background: color-mix(in srgb, var(--secondary) 12%, transparent);
+      border: 1px solid color-mix(in srgb, var(--secondary) 50%, transparent);
+    }
+
+    .detail-title {
+      font-family: var(--font-headline);
+      font-size: clamp(1.75rem, 1.3rem + 1.5vw, 2.5rem);
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: var(--on-surface);
+      margin: 0 0 var(--space-sm);
+    }
+
+    .detail-subtitle {
+      color: var(--on-surface-variant);
+      font-size: var(--subhead-size);
+      margin: 0;
+      max-width: 60ch;
+      line-height: 1.55;
+    }
+
+    /* Feature cards grid inside detail view */
+    .features-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr));
+      gap: var(--space-lg);
+      margin-bottom: var(--space-2xl);
+    }
+
+    .feature-card {
+      background: var(--surface-container-low);
+      border: var(--hairline-strong);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-sm);
+    }
+
+    .feature-tag {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--primary);
+    }
+
+    .feature-tag.is-cyan {
+      color: var(--secondary);
+    }
+
+    .feature-title {
+      font-family: var(--font-headline);
+      font-size: 1.125rem;
+      font-weight: 700;
+      color: var(--on-surface);
+      margin: 0;
+    }
+
+    .feature-text {
+      color: var(--on-surface-variant);
+      font-size: 0.9375rem;
+      margin: 0;
+      line-height: 1.55;
+    }
+
+    /* Interactive Tactical Profile & Acoustic Filter Inspector (TacShotHUD view) */
+    .hud-lab {
+      background: var(--surface-container);
+      border: var(--hud-border);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-xl);
+      margin-bottom: var(--space-2xl);
+    }
+
+    .hud-lab-grid {
+      display: grid;
+      grid-template-columns: 1.1fr 1fr;
+      gap: var(--space-xl);
+      align-items: start;
+    }
+
+    .profile-btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      margin-bottom: var(--space-lg);
+    }
+
+    .profile-btn {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      padding: var(--space-sm) var(--space-md);
+      min-height: 2.75rem;
+      border-radius: var(--rounded);
+      background: var(--surface-container-low);
+      color: var(--on-surface-variant);
+      border: var(--hairline-strong);
+      transition: all var(--dur-micro) var(--ease-out);
+    }
+
+    .profile-btn:hover {
+      color: var(--on-surface);
+      border-color: var(--primary);
+    }
+
+    .profile-btn.is-selected {
+      background: color-mix(in srgb, var(--primary) 14%, transparent);
+      color: var(--primary);
+      border-color: var(--primary);
+      box-shadow: var(--glow-primary);
+    }
+
+    .hud-readout-well {
+      background: var(--background);
+      border: var(--hairline-strong);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+    }
+
+    .hud-metrics-row {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: var(--space-md);
+      margin-bottom: var(--space-md);
+    }
+
+    .hud-metric-cell {
+      background: var(--surface-container-low);
+      border: var(--hairline);
+      border-radius: var(--rounded);
+      padding: var(--space-sm) var(--space-md);
+    }
+
+    .hud-metric-label {
+      font-family: var(--font-label);
+      font-size: 0.6875rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--on-surface-variant);
+      display: block;
+      margin-bottom: var(--space-xs);
+    }
+
+    .hud-metric-val {
+      font-family: var(--font-label);
+      font-size: 1.25rem;
+      font-weight: 700;
+      color: var(--primary);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .par-control-row {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+      margin-top: var(--space-md);
+    }
+
+    .par-control-label {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--on-surface-variant);
+      display: flex;
+      justify-content: space-between;
+    }
+
+    .hud-slider {
+      width: 100%;
+      accent-color: var(--primary);
+      height: 1.5rem;
+      cursor: pointer;
+    }
+
+    /* Dual-Phone Local Mesh Schematic (TacShotNode view) */
+    .topology-panel {
+      background: var(--surface-container);
+      border: 1px solid color-mix(in srgb, var(--secondary) 32%, transparent);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-xl);
+      margin-bottom: var(--space-2xl);
+    }
+
+    .topology-flow {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      gap: var(--space-lg);
+      align-items: center;
+      margin-top: var(--space-lg);
+    }
+
+    .node-box {
+      background: var(--background);
+      border: var(--hairline-strong);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+    }
+
+    .node-box.is-primary-phone {
+      border-color: color-mix(in srgb, var(--primary) 45%, transparent);
+    }
+
+    .node-box.is-spare-phone {
+      border-color: color-mix(in srgb, var(--secondary) 45%, transparent);
+    }
+
+    .node-link-bridge {
+      text-align: center;
+      padding: var(--space-sm) var(--space-md);
+      border-radius: var(--rounded);
+      background: var(--surface-container-low);
+      border: var(--hairline);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--secondary);
+    }
+
+    /* Story & Privacy Policy editorial containers */
+    .article-shell {
+      max-width: 78ch;
+      margin: 0 auto;
+    }
+
+    .article-header {
+      border-bottom: var(--hairline);
+      padding-bottom: var(--space-lg);
+      margin-bottom: var(--space-xl);
+    }
+
+    .article-title {
+      font-family: var(--font-headline);
+      font-size: clamp(1.75rem, 1.3rem + 1.5vw, 2.5rem);
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: var(--on-surface);
+      margin: 0 0 var(--space-sm);
+    }
+
+    .article-lede {
+      color: var(--on-surface-variant);
+      font-size: var(--subhead-size);
+      margin: 0;
+      line-height: 1.55;
+    }
+
+    .story-chapters {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-lg);
+    }
+
+    .story-card {
+      background: var(--surface-container-low);
+      border: var(--hairline-strong);
+      border-left: 3px solid var(--primary);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg) var(--space-xl);
+    }
+
+    .story-step {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--primary);
+      margin: 0 0 var(--space-xs);
+    }
+
+    .story-heading {
+      font-family: var(--font-headline);
+      font-size: 1.25rem;
+      font-weight: 700;
+      color: var(--on-surface);
+      margin: 0 0 var(--space-sm);
+    }
+
+    .story-body {
+      color: var(--on-surface-variant);
+      margin: 0;
+      line-height: 1.65;
+    }
+
+    .policy-list {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-lg);
+    }
+
+    .policy-section {
+      background: var(--surface-container-low);
+      border: var(--hairline-strong);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg) var(--space-xl);
+    }
+
+    .policy-heading {
+      font-family: var(--font-headline);
+      font-size: 1.1875rem;
+      font-weight: 700;
+      color: var(--on-surface);
+      margin: 0 0 var(--space-sm);
+    }
+
+    .policy-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: var(--space-md);
+    }
+
+    .policy-table th,
+    .policy-table td {
+      text-align: left;
+      padding: var(--space-sm) var(--space-md);
+      border-bottom: var(--hairline);
+      vertical-align: top;
+      font-size: 0.9375rem;
+    }
+
+    .policy-table th {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--primary);
+      background: var(--surface-container);
+    }
+
+    .policy-table td {
+      color: var(--on-surface-variant);
+    }
+
+    .policy-perm-name {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--on-surface);
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    /* Footer */
+    .site-footer {
+      border-top: var(--hairline);
+      background: var(--surface-container-low);
+      margin-top: auto;
+    }
+
+    .footer-inner {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: var(--space-lg);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-md);
+    }
+
+    .footer-copy {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+      letter-spacing: 0.05em;
+    }
+
+    .footer-links {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-md);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      letter-spacing: 0.05em;
+    }
+
+    .footer-nav-link {
+      color: var(--primary);
+      text-decoration: underline;
+      text-underline-offset: 3px;
+      background: transparent;
+      border: none;
+      padding: var(--space-xs);
+      font-family: inherit;
+      font-size: inherit;
+      min-height: 2.75rem;
+      display: inline-flex;
+      align-items: center;
+    }
+
+    .footer-channel {
+      color: var(--on-surface-variant);
+    }
+
+    /* Responsive adjustments */
+    @media (max-width: 1024px) {
+      .apps-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .pillars-grid {
+        grid-template-columns: 1fr;
+      }
+      .hud-lab-grid {
+        grid-template-columns: 1fr;
+      }
+      .topology-flow {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .header-inner {
+        flex-direction: column;
+        align-items: flex-start;
+        padding: var(--space-sm) var(--space-md);
+      }
+      .main-nav {
+        width: 100%;
+        justify-content: flex-start;
+      }
+      .nav-link {
+        padding: var(--space-xs) var(--space-sm);
+      }
+      .main-shell {
+        padding: var(--space-lg) var(--space-md) var(--space-xl);
+      }
+      .apps-grid {
+        grid-template-columns: 1fr;
+      }
+      .detail-hero {
+        flex-direction: column;
+        align-items: flex-start;
+        padding: var(--space-lg);
+      }
+      .hud-metrics-row {
+        grid-template-columns: 1fr;
+      }
+      .story-card,
+      .policy-section {
+        padding: var(--space-md);
+      }
+      .policy-table th,
+      .policy-table td {
+        padding: var(--space-sm);
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <button type="button" class="brand-trigger" onclick="navigateTo('ecosystem')" aria-label="TacShotSystem Ecosystem Home">
+        <img src="assets/icons/tacshotsystem_master_logo.png" alt="TacShotSystem Master Emblem" class="brand-logo-img">
+        <span class="brand-title">TACSHOT <span>SYSTEM</span></span>
+      </button>
+
+      <nav class="main-nav" aria-label="Primary Navigation">
+        <button type="button" class="nav-link is-active" id="nav-ecosystem" onclick="navigateTo('ecosystem')" aria-current="page">Ecosystem</button>
+        <button type="button" class="nav-link" id="nav-story" onclick="navigateTo('story')">Story</button>
+        <button type="button" class="nav-link" id="nav-privacy" onclick="navigateTo('privacy')">Privacy Policy</button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="main-shell">
+    <!-- VIEW 1: ECOSYSTEM -->
+    <section id="view-ecosystem" class="view-panel is-visible" aria-labelledby="ecosystem-hero-title">
+      <div class="hero-block">
+        <div class="hero-emblem-frame">
+          <img src="assets/icons/tacshotsystem_master_logo.png" alt="TacShotSystem Master Emblem" class="hero-emblem-img">
+        </div>
+        <p class="hero-kicker">Modular Android Range Architecture</p>
+        <h1 id="ecosystem-hero-title" class="hero-title">TACSHOT <span class="hero-title-accent">SYSTEM</span></h1>
+        <p class="hero-tagline">
+          100% Offline Tactical &amp; Airsoft Training Ecosystem for Android. No accounts, no cloud lock-in, no subscriptions.
+        </p>
+        <div class="trust-pills" aria-label="System Guarantees">
+          <span class="trust-pill"><span class="pill-dot" aria-hidden="true"></span>100% Offline</span>
+          <span class="trust-pill"><span class="pill-dot" aria-hidden="true"></span>Zero Account Required</span>
+          <span class="trust-pill"><span class="pill-dot" aria-hidden="true"></span>15 Languages</span>
+          <span class="trust-pill"><span class="pill-dot" aria-hidden="true"></span>Android &amp; Foldables</span>
+        </div>
+      </div>
+
+      <div class="section-header">
+        <div>
+          <p class="section-label">Module Registry · 8-App Suite</p>
+          <h2 class="section-title">Tactical Training Ecosystem</h2>
+        </div>
+        <span class="section-meta" id="ecosystem-counter">2 Coming Soon · 1 In Development · 5 Planned</span>
+      </div>
+
+      <div id="apps-grid" class="apps-grid" role="list"></div>
+
+      <div class="pillars-section">
+        <div class="section-header">
+          <div>
+            <p class="section-label">System Doctrine</p>
+            <h2 class="section-title">By a Shooter, for Shooters</h2>
+          </div>
+        </div>
+        <div class="pillars-grid">
+          <article class="pillar-card">
+            <p class="pillar-kicker">01 · Edge Processing</p>
+            <h3 class="pillar-title">Zero Cloud Dependency</h3>
+            <p class="pillar-desc">
+              Speech keyword spotting, FFT shot detection, TTS Voice Coach, and live HUD video burning execute locally on-device—working identically in concrete basements, remote fields, or backyard ranges.
+            </p>
+          </article>
+          <article class="pillar-card">
+            <p class="pillar-kicker">02 · Local Mesh</p>
+            <h3 class="pillar-title">Dual-Phone Synergy</h3>
+            <p class="pillar-desc">
+              Pair your primary phone running TacShotHUD with any spare Android handset running TacShotNode over a local Wi-Fi Hotspot for wireless PiP target camera views and reflex triggers.
+            </p>
+          </article>
+          <article class="pillar-card">
+            <p class="pillar-kicker">03 · Fair Ownership</p>
+            <h3 class="pillar-title">Pay Once, Own Forever</h3>
+            <p class="pillar-desc">
+              No recurring monthly subscriptions, no mandatory account sign-ups, and no telemetry. TacShotNode stays 100% free so you never pay twice to unlock dual-device capabilities.
+            </p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 2: TACSHOTHUD DETAIL -->
+    <section id="view-tacshothud" class="view-panel" aria-labelledby="hud-detail-title">
+      <div class="subview-topbar">
+        <button type="button" class="btn-back" onclick="navigateTo('ecosystem')">&#8592; Back to Ecosystem</button>
+        <span class="section-meta">Module 01 · Flagship Shot Timer</span>
+      </div>
+
+      <div class="detail-hero">
+        <div class="detail-icon-wrap">
+          <img src="assets/icons/tacshothud.png" alt="TacShotHUD App Icon" class="detail-icon-img">
+        </div>
+        <div>
+          <div class="detail-badge-row">
+            <span class="detail-status-badge">COMING SOON ON GOOGLE PLAY</span>
+            <span class="detail-status-badge is-cyan">ANDROID &amp; FOLDABLES</span>
+          </div>
+          <h1 id="hud-detail-title" class="detail-title">TacShotHUD</h1>
+          <p class="detail-subtitle">
+            Flagship Shot Timer &amp; Live Camera HUD engineered for airsoft, dry-fire, and live-fire training—with offline hands-free voice control, Voice Coach TTS, and real-time HUD overlay recording.
+          </p>
+        </div>
+      </div>
+
+      <div class="features-grid">
+        <article class="feature-card">
+          <span class="feature-tag">Offline Keyword Spotting</span>
+          <h2 class="feature-title">Hands-Free Voice Control</h2>
+          <p class="feature-text">
+            Trigger the next string simply by saying &ldquo;START&rdquo;. On-device speech recognition eliminates walking back to your phone after every drill—with zero internet lag.
+          </p>
+        </article>
+
+        <article class="feature-card">
+          <span class="feature-tag">Audio Feedback</span>
+          <h2 class="feature-title">Voice Coach TTS Summary</h2>
+          <p class="feature-text">
+            Keep your eyes downrange and your replica in hand. Immediately after each string, the offline Voice Coach speaks your total elapsed time, draw time, and fastest or average split into your earpieces.
+          </p>
+        </article>
+
+        <article class="feature-card">
+          <span class="feature-tag">Real-Time Video</span>
+          <h2 class="feature-title">Live Camera HUD Overlay</h2>
+          <p class="feature-text">
+            Renders the tactical reticle, split timer, shot counter, and PAR status directly onto the live camera feed and exports MP4 clips with burned-in telemetry—no cloud upload or post-editing needed.
+          </p>
+        </article>
+
+        <article class="feature-card">
+          <span class="feature-tag">Acoustic Engine</span>
+          <h2 class="feature-title">Airsoft Presets &amp; 135 ms Filter</h2>
+          <p class="feature-text">
+            Dedicated weapon profiles for AEG, GBB, HPA, and Dry-Fire (plus live-fire) combine tuned peak detection with a 135 ms mechanical refractory filter so gearbox whine and echo never double-count.
+          </p>
+        </article>
+
+        <article class="feature-card">
+          <span class="feature-tag is-cyan">Local Wi-Fi Hotspot</span>
+          <h2 class="feature-title">TacShotNode Dual-Phone Ready</h2>
+          <p class="feature-text">
+            Links directly to a spare Android phone running the free TacShotNode companion app to embed a live Picture-in-Picture target feed and control visual reflex triggers.
+          </p>
+        </article>
+
+        <article class="feature-card">
+          <span class="feature-tag">Zero Telemetry</span>
+          <h2 class="feature-title">100% Offline &amp; Private</h2>
+          <p class="feature-text">
+            No login walls, no remote analytics, and no subscription traps. Your microphone stream, HUD videos, and CSV/JSON drill logs stay physically on your device.
+          </p>
+        </article>
+      </div>
+
+      <!-- Interactive Weapon Profile & Filter Simulator -->
+      <div class="hud-lab">
+        <div class="section-header">
+          <div>
+            <p class="section-label">Interactive Acoustic &amp; Drill Preview</p>
+            <h2 class="section-title">Weapon Profile &amp; PAR Timer Calibration</h2>
+          </div>
+          <span class="section-meta" id="hud-sim-mode-tag">AEG Profile Active</span>
+        </div>
+
+        <div class="hud-lab-grid">
+          <div>
+            <div class="profile-btn-row" role="group" aria-label="Select Weapon Acoustic Profile">
+              <button type="button" class="profile-btn is-selected" id="prof-aeg" onclick="selectWeaponProfile('aeg')">AEG</button>
+              <button type="button" class="profile-btn" id="prof-gbb" onclick="selectWeaponProfile('gbb')">GBB</button>
+              <button type="button" class="profile-btn" id="prof-hpa" onclick="selectWeaponProfile('hpa')">HPA</button>
+              <button type="button" class="profile-btn" id="prof-dry" onclick="selectWeaponProfile('dry')">Dry-Fire</button>
+            </div>
+            <p class="feature-text" id="hud-profile-desc">
+              Tuned to isolate the piston slap of an electric gearbox while rejecting motor spin-down reverb and spring resonance inside a 135 ms refractory window.
+            </p>
+            <div class="par-control-row">
+              <label for="par-slider" class="par-control-label">
+                <span>PAR Time Window</span>
+                <span id="par-value-label">3.5 s</span>
+              </label>
+              <input type="range" id="par-slider" class="hud-slider" min="1.0" max="10.0" step="0.5" value="3.5" oninput="updateParSlider(this.value)">
+            </div>
+          </div>
+
+          <div class="hud-readout-well">
+            <div class="hud-metrics-row">
+              <div class="hud-metric-cell">
+                <span class="hud-metric-label">Refractory Filter</span>
+                <span class="hud-metric-val" id="metric-filter">135 ms</span>
+              </div>
+              <div class="hud-metric-cell">
+                <span class="hud-metric-label">Peak Band</span>
+                <span class="hud-metric-val" id="metric-band">2.4 kHz</span>
+              </div>
+              <div class="hud-metric-cell">
+                <span class="hud-metric-label">PAR Cutoff</span>
+                <span class="hud-metric-val" id="metric-par">3.50 s</span>
+              </div>
+            </div>
+            <p class="feature-text" id="hud-voice-preview">
+              Voice Coach TTS Readout: &ldquo;String complete. 4 shots. Draw 1.18, best split 0.24, total 2.01 seconds. Under 3.50 second PAR.&rdquo;
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 3: TACSHOTNODE DETAIL -->
+    <section id="view-tacshotnode" class="view-panel" aria-labelledby="node-detail-title">
+      <div class="subview-topbar">
+        <button type="button" class="btn-back" onclick="navigateTo('ecosystem')">&#8592; Back to Ecosystem</button>
+        <span class="section-meta">Module 02 · Companion Node</span>
+      </div>
+
+      <div class="detail-hero">
+        <div class="detail-icon-wrap">
+          <img src="assets/icons/tacshotnode.png" alt="TacShotNode App Icon" class="detail-icon-img">
+        </div>
+        <div>
+          <div class="detail-badge-row">
+            <span class="detail-status-badge is-cyan">100% FREE · COMING SOON</span>
+            <span class="detail-status-badge">NO ADS · NO SUBSCRIPTION</span>
+          </div>
+          <h1 id="node-detail-title" class="detail-title">TacShotNode</h1>
+          <p class="detail-subtitle">
+            Free companion app that turns any spare Android phone in your drawer into a wireless Picture-in-Picture target camera, cognitive reflex light, and low-light strobe node over a local Wi-Fi Hotspot.
+          </p>
+        </div>
+      </div>
+
+      <div class="features-grid">
+        <article class="feature-card">
+          <span class="feature-tag is-cyan">Local Wi-Fi Hotspot</span>
+          <h2 class="feature-title">Wireless PiP Target Camera</h2>
+          <p class="feature-text">
+            Set a spare Android phone downrange near your target and stream live video straight into a Picture-in-Picture overlay inside TacShotHUD—capturing both shooter mechanics and BB impacts on one screen.
+          </p>
+        </article>
+
+        <article class="feature-card">
+          <span class="feature-tag is-cyan">Reaction Training</span>
+          <h2 class="feature-title">Cognitive Reflex Light HUD</h2>
+          <p class="feature-text">
+            Turns the secondary display into a programmable visual start signal and target color/shape cue for cognitive decision drills and multi-target transition practice.
+          </p>
+        </article>
+
+        <article class="feature-card">
+          <span class="feature-tag is-cyan">CQB &amp; Stress Drills</span>
+          <h2 class="feature-title">Low-Light Strobe Mode</h2>
+          <p class="feature-text">
+            High-contrast tactical screen and flash strobe signaling designed for low-light indoor bays, garage CQB setups, and adverse-condition drills.
+          </p>
+        </article>
+
+        <article class="feature-card">
+          <span class="feature-tag">Zero Cost Forever</span>
+          <h2 class="feature-title">Zero Cloud / Zero Subscription</h2>
+          <p class="feature-text">
+            Intentionally 100% free with zero paywalls. Shooters who invest in TacShotHUD should never have to buy a second app or pay a monthly cloud fee just to link two phones.
+          </p>
+        </article>
+
+        <article class="feature-card">
+          <span class="feature-tag">Hardware Reuse</span>
+          <h2 class="feature-title">Repurposes Spare Android Phones</h2>
+          <p class="feature-text">
+            Put old Android phones gathering dust in a drawer back to work—no SIM card, no cellular plan, and no user account required to operate as a dedicated range node.
+          </p>
+        </article>
+      </div>
+
+      <div class="topology-panel">
+        <p class="section-label">Local Peer-to-Peer Topology</p>
+        <h2 class="section-title">Zero-Internet Dual-Phone Architecture</h2>
+        <div class="topology-flow">
+          <div class="node-box is-primary-phone">
+            <span class="feature-tag">Primary Device</span>
+            <h3 class="feature-title">Shooter Phone · TacShotHUD</h3>
+            <p class="feature-text">
+              Runs acoustic shot detection, offline &ldquo;START&rdquo; voice trigger, Voice Coach TTS, and records the primary camera with live HUD + PiP target overlay.
+            </p>
+          </div>
+          <div class="node-link-bridge">
+            Local Wi-Fi Hotspot<br>
+            0 KB Internet Used
+          </div>
+          <div class="node-box is-spare-phone">
+            <span class="feature-tag is-cyan">Spare Drawer Phone (100% Free)</span>
+            <h3 class="feature-title">Downrange Node · TacShotNode</h3>
+            <p class="feature-text">
+              Streams close-up target video back to the HUD or flashes Cognitive Reflex Light &amp; Low-Light Strobe cues on command from the shooter.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 4: STORY -->
+    <section id="view-story" class="view-panel" aria-labelledby="story-page-title">
+      <div class="subview-topbar">
+        <button type="button" class="btn-back" onclick="navigateTo('ecosystem')">&#8592; Back to Ecosystem</button>
+        <span class="section-meta">Founder Notes · Origin</span>
+      </div>
+
+      <div class="article-shell">
+        <header class="article-header">
+          <p class="section-label">TacShotSystem Origin</p>
+          <h1 id="story-page-title" class="article-title">The Story Behind the Apps</h1>
+          <p class="article-lede">
+            How a frustrating search for a backyard airsoft shot timer grew into a 100% offline, zero-subscription tactical training ecosystem built by a shooter, for shooters.
+          </p>
+        </header>
+
+        <div class="story-chapters">
+          <article class="story-card">
+            <p class="story-step">01 · The Problem</p>
+            <h2 class="story-heading">Backyard Airsoft Practice and a Frustrating Search</h2>
+            <p class="story-body">
+              TacShotSystem started during backyard airsoft training at home. Looking for a reliable shot timer app, almost every download ran into the same walls: apps that failed out of the box, basic features locked behind immediate &ldquo;Pro&rdquo; subscriptions, or mandatory account sign-ups just to discover the microphone couldn&rsquo;t separate an airsoft AEG or GBB from background noise.
+            </p>
+          </article>
+
+          <article class="story-card">
+            <p class="story-step">02 · The Acoustic &amp; Voice Breakthrough</p>
+            <h2 class="story-heading">Built for Airsoft, Dry-Fire, and Live-Fire Ranges</h2>
+            <p class="story-body">
+              Instead of a generic sensitivity slider, TacShotHUD was engineered with dedicated weapon profiles (AEG, GBB, HPA, Dry-Fire, and live-fire) and a 135 ms mechanical filter so gearbox spin or echo never throws off your split count. To eliminate walking back to the tripod between strings, offline keyword spotting lets you say &ldquo;START&rdquo; hands-free, and the Voice Coach speaks your total time, draw, and splits right after each run—all processed locally on your phone with zero internet lag.
+            </p>
+          </article>
+
+          <article class="story-card">
+            <p class="story-step">03 · Making TacShotNode 100% Free</p>
+            <h2 class="story-heading">Repurposing Spare Drawer Phones Over Local Wi-Fi</h2>
+            <p class="story-body">
+              Seeing both your draw mechanics and downrange target hits normally meant buying pricey smart targets or splicing two camera files in an editor. TacShotNode solved that using a spare Android phone over a local Wi-Fi Hotspot for wireless Picture-in-Picture target video and cognitive reflex cues. TacShotNode was made 100% free on purpose: it wouldn&rsquo;t be fair to ask anyone who bought TacShotHUD to pay twice just to unlock dual-phone training, and it gives old phones in a drawer a second life.
+            </p>
+          </article>
+
+          <article class="story-card">
+            <p class="story-step">04 · Privacy &amp; Ownership</p>
+            <h2 class="story-heading">Zero Accounts, Zero Cloud, Pay Once Forever</h2>
+            <p class="story-body">
+              Every TacShotSystem app runs 100% offline. Your microphone audio, drill logs, and HUD videos physically never leave your device unless you explicitly choose to share a clip. No recurring monthly or annual fees—when you purchase a paid module, you own it for life with updates included.
+            </p>
+          </article>
+
+          <article class="story-card">
+            <p class="story-step">05 · What Comes Next</p>
+            <h2 class="story-heading">Growing into a Focused Modular Ecosystem</h2>
+            <p class="story-body">
+              Rather than cramming everything into one bloated app, TacShotSystem is expanding into purpose-built modules—starting with TacShotHUD and TacShotNode, followed by TacShotMatch (IPSC/IDPA scoring), TacShotChrono, TacShotMag, TacShotZero, TacShotOps, and TacShotCast—all speaking the same offline, local-first language.
+            </p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 5: PRIVACY POLICY -->
+    <section id="view-privacy" class="view-panel" aria-labelledby="privacy-page-title">
+      <div class="subview-topbar">
+        <button type="button" class="btn-back" onclick="navigateTo('ecosystem')">&#8592; Back to Ecosystem</button>
+        <span class="section-meta">Effective 2026 · Zero Telemetry</span>
+      </div>
+
+      <div class="article-shell">
+        <header class="article-header">
+          <p class="section-label">TacShotSystem Privacy Architecture</p>
+          <h1 id="privacy-page-title" class="article-title">Privacy Policy</h1>
+          <p class="article-lede">
+            TacShotSystem applications (including TacShotHUD, TacShotNode, and upcoming ecosystem modules) operate 100% offline. We collect zero personal data, require zero user accounts, and run zero cloud servers or third-party tracking SDKs.
+          </p>
+        </header>
+
+        <div class="policy-list">
+          <section class="policy-section">
+            <h2 class="policy-heading">1. Zero Account &amp; Zero Data Collection</h2>
+            <p class="story-body">
+              You never create an account, enter an email address, or sign in to use any TacShotSystem app. We do not collect, store, transmit, sell, or share personal information, device identifiers, location history, usage analytics, or crash telemetry.
+            </p>
+          </section>
+
+          <section class="policy-section">
+            <h2 class="policy-heading">2. On-Device Hardware Permissions</h2>
+            <p class="story-body">
+              Android permissions requested by TacShotSystem apps are used strictly for real-time, on-device functionality and local peer-to-peer communication:
+            </p>
+            <table class="policy-table">
+              <thead>
+                <tr>
+                  <th>Permission</th>
+                  <th>On-Device Purpose</th>
+                  <th>External Transmission</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td class="policy-perm-name">Microphone</td>
+                  <td>Real-time acoustic shot detection (FFT &amp; 135 ms filter) and offline &ldquo;START&rdquo; keyword spotting. Audio is only written to disk if you actively record a HUD video.</td>
+                  <td>Never transmitted</td>
+                </tr>
+                <tr>
+                  <td class="policy-perm-name">Camera</td>
+                  <td>Live Camera HUD Overlay video recording (TacShotHUD) and local wireless Target Camera video feed (TacShotNode).</td>
+                  <td>Never transmitted externally</td>
+                </tr>
+                <tr>
+                  <td class="policy-perm-name">Local Storage</td>
+                  <td>Saves your shot split logs, CSV/JSON training exports, and burned-HUD MP4 clips locally on your device.</td>
+                  <td>Stays on your device</td>
+                </tr>
+                <tr>
+                  <td class="policy-perm-name">Local Wi-Fi / BLE</td>
+                  <td>Direct peer-to-peer connection over your local Wi-Fi Hotspot (or BLE) between your primary TacShotHUD phone and spare TacShotNode phone.</td>
+                  <td>Local network only (zero internet)</td>
+                </tr>
+              </tbody>
+            </table>
+          </section>
+
+          <section class="policy-section">
+            <h2 class="policy-heading">3. User-Initiated Sharing &amp; Data Ownership</h2>
+            <p class="story-body">
+              Your drill history and exported HUD videos belong exclusively to you. Data only leaves your phone if you manually invoke Android&rsquo;s native share sheet to post a video or export a file to another app of your choice. Deleting your local files or uninstalling the application permanently erases all stored data, as no remote backup exists.
+            </p>
+          </section>
+
+          <section class="policy-section">
+            <h2 class="policy-heading">4. Public Privacy Documentation</h2>
+            <p class="story-body">
+              Our public privacy documentation repository is maintained at <strong>github.com/vodor48/tacshothud-privacy</strong>.
+            </p>
+          </section>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div class="footer-copy">
+        &copy; 2026 TacShotSystem &mdash; 100% Offline Android Training Ecosystem
+      </div>
+      <div class="footer-links">
+        <a href="#privacy" class="footer-nav-link" onclick="navigateTo('privacy'); return false;">Privacy Policy</a>
+        <span class="footer-channel">YouTube</span>
+        <span class="footer-channel">TikTok</span>
+        <span class="footer-channel">GitHub: github.com/vodor48/tacshothud-privacy</span>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    const APPS_CONFIG = [
+      {
+        id: `tacshothud`,
+        name: `TacShotHUD`,
+        role: `Flagship Shot Timer & Live HUD`,
+        icon: `assets/icons/tacshothud.png`,
+        active: true,
+        statusLabel: `COMING SOON`,
+        statusType: `coming-soon`,
+        route: `tacshothud`,
+        footerText: `Inspect Module →`
+      },
+      {
+        id: `tacshotnode`,
+        name: `TacShotNode`,
+        role: `Free Target Cam & Reflex Node`,
+        icon: `assets/icons/tacshotnode.png`,
+        active: true,
+        statusLabel: `COMING SOON`,
+        statusType: `coming-soon`,
+        extraBadge: `100% FREE`,
+        route: `tacshotnode`,
+        footerText: `Inspect Module →`
+      },
+      {
+        id: `tacshotmatch`,
+        name: `TacShotMatch`,
+        role: `IPSC/IDPA Scoring & Duel`,
+        icon: `assets/icons/tacshotmatch.png`,
+        active: false,
+        statusLabel: `IN DEVELOPMENT`,
+        statusType: `dev`,
+        route: null,
+        footerText: `Stage Scoring Engine`
+      },
+      {
+        id: `tacshotchrono`,
+        name: `TacShotChrono`,
+        role: `Ballistics, FPS & ROF`,
+        icon: `assets/icons/tacshotchrono.png`,
+        active: false,
+        statusLabel: `PLANNED`,
+        statusType: `planned`,
+        route: null,
+        footerText: `Roadmap Module`
+      },
+      {
+        id: `tacshotmag`,
+        name: `TacShotMag`,
+        role: `Virtual Mag & Reload Trainer`,
+        icon: `assets/icons/tacshotmag.png`,
+        active: false,
+        statusLabel: `PLANNED`,
+        statusType: `planned`,
+        route: null,
+        footerText: `Roadmap Module`
+      },
+      {
+        id: `tacshotzero`,
+        name: `TacShotZero`,
+        role: `Optic & Sight Zeroing`,
+        icon: `assets/icons/tacshotzero.png`,
+        active: false,
+        statusLabel: `PLANNED`,
+        statusType: `planned`,
+        route: null,
+        footerText: `Roadmap Module`
+      },
+      {
+        id: `tacshotops`,
+        name: `TacShotOps`,
+        role: `Tactical Field Map & Tracking`,
+        icon: `assets/icons/tacshotops.png`,
+        active: false,
+        statusLabel: `PLANNED`,
+        statusType: `planned`,
+        route: null,
+        footerText: `Roadmap Module`
+      },
+      {
+        id: `tacshotcast`,
+        name: `TacShotCast`,
+        role: `Dual-Cam PIP & Sharing`,
+        icon: `assets/icons/tacshotcast.png`,
+        active: false,
+        statusLabel: `PLANNED`,
+        statusType: `planned`,
+        route: null,
+        footerText: `Roadmap Module`
+      }
+    ];
+
+    const WEAPON_PROFILES = {
+      aeg: {
+        label: `AEG Profile Active`,
+        filter: `135 ms`,
+        band: `2.4 kHz`,
+        desc: `Tuned to isolate the piston slap of an electric gearbox while rejecting motor spin-down reverb and spring resonance inside a 135 ms refractory window.`,
+        draw: `1.18`,
+        split: `0.24`,
+        total: `2.01`
+      },
+      gbb: {
+        label: `GBB Profile Active`,
+        filter: `135 ms`,
+        band: `3.6 kHz`,
+        desc: `Calibrated for sharp gas blowback valve snaps and slide-cycle transients, separating bolt return clatter from primary muzzle signatures.`,
+        draw: `1.04`,
+        split: `0.21`,
+        total: `1.82`
+      },
+      hpa: {
+        label: `HPA Profile Active`,
+        filter: `135 ms`,
+        band: `4.1 kHz`,
+        desc: `Focused on high-pressure solenoid pop transients with tight ambient-noise gating for rapid semi-auto strings in indoor or outdoor bays.`,
+        draw: `0.98`,
+        split: `0.18`,
+        total: `1.65`
+      },
+      dry: {
+        label: `Dry-Fire Profile Active`,
+        filter: `135 ms`,
+        band: `1.8 kHz`,
+        desc: `High-sensitivity acoustic pickup optimized for quiet rooms, crisp trigger breaks, hammer clicks, and silent PAR-time draw reps.`,
+        draw: `1.12`,
+        split: `0.31`,
+        total: `2.14`
+      }
+    };
+
+    let currentProfileKey = `aeg`;
+    let currentParSec = 3.5;
+
+    function renderEcosystemGrid() {
+      const grid = document.getElementById('apps-grid');
+      if (!grid) return;
+
+      grid.innerHTML = '';
+
+      APPS_CONFIG.forEach(function(app) {
+        const badgeClass = app.statusType === `coming-soon`
+          ? `is-coming-soon`
+          : (app.statusType === `dev` ? `is-dev` : `is-planned`);
+
+        const extraBadgeHtml = app.extraBadge
+          ? `<span class="status-badge is-free-tag">${app.extraBadge}</span>`
+          : ``;
+
+        const cardInner = `
+          <div class="app-card-top">
+            <div class="app-icon-box">
+              <img src="${app.icon}" alt="${app.name} Icon" class="app-icon-img">
+            </div>
+            <div class="app-status-group">
+              <span class="status-badge ${badgeClass}">${app.statusLabel}</span>
+              ${extraBadgeHtml}
+            </div>
+          </div>
+          <div class="app-card-body">
+            <h3 class="app-name">${app.name}</h3>
+            <p class="app-role">${app.role}</p>
+          </div>
+          <div class="app-card-footer">
+            <span>${app.footerText}</span>
+            <span>${app.active ? `READY` : `LOCKED`}</span>
+          </div>
+        `;
+
+        if (app.active && app.route) {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'app-card is-active';
+          btn.setAttribute('role', 'listitem');
+          btn.setAttribute('aria-label', `${app.name} — ${app.role}, ${app.statusLabel}`);
+          btn.onclick = function() {
+            navigateTo(app.route);
+          };
+          btn.innerHTML = cardInner;
+          grid.appendChild(btn);
+        } else {
+          const div = document.createElement('div');
+          div.className = 'app-card is-inactive';
+          div.setAttribute('role', 'listitem');
+          div.setAttribute('aria-disabled', 'true');
+          div.innerHTML = cardInner;
+          grid.appendChild(div);
+        }
+      });
+
+      const counterEl = document.getElementById('ecosystem-counter');
+      if (counterEl) {
+        const comingSoonCount = APPS_CONFIG.filter(function(a) { return a.active; }).length;
+        const devCount = APPS_CONFIG.filter(function(a) { return !a.active && a.statusType === `dev`; }).length;
+        const plannedCount = APPS_CONFIG.filter(function(a) { return !a.active && a.statusType === `planned`; }).length;
+        counterEl.textContent = `${comingSoonCount} Coming Soon · ${devCount} In Development · ${plannedCount} Planned`;
+      }
+    }
+
+    function selectWeaponProfile(profileKey) {
+      if (!WEAPON_PROFILES[profileKey]) return;
+      currentProfileKey = profileKey;
+
+      const keys = [`aeg`, `gbb`, `hpa`, `dry`];
+      keys.forEach(function(k) {
+        const btn = document.getElementById(`prof-${k}`);
+        if (btn) {
+          if (k === profileKey) {
+            btn.classList.add('is-selected');
+          } else {
+            btn.classList.remove('is-selected');
+          }
+        }
+      });
+
+      updateHudSimulatorUI();
+    }
+
+    function updateParSlider(val) {
+      const parsed = parseFloat(val);
+      if (!isNaN(parsed)) {
+        currentParSec = parsed;
+      }
+      updateHudSimulatorUI();
+    }
+
+    function updateHudSimulatorUI() {
+      const prof = WEAPON_PROFILES[currentProfileKey];
+      if (!prof) return;
+
+      const modeTag = document.getElementById('hud-sim-mode-tag');
+      if (modeTag) modeTag.textContent = prof.label;
+
+      const descEl = document.getElementById('hud-profile-desc');
+      if (descEl) descEl.textContent = prof.desc;
+
+      const filterEl = document.getElementById('metric-filter');
+      if (filterEl) filterEl.textContent = prof.filter;
+
+      const bandEl = document.getElementById('metric-band');
+      if (bandEl) bandEl.textContent = prof.band;
+
+      const parLabel = document.getElementById('par-value-label');
+      if (parLabel) parLabel.textContent = `${currentParSec.toFixed(1)} s`;
+
+      const metricPar = document.getElementById('metric-par');
+      if (metricPar) metricPar.textContent = `${currentParSec.toFixed(2)} s`;
+
+      const voiceEl = document.getElementById('hud-voice-preview');
+      if (voiceEl) {
+        const totalNum = parseFloat(prof.total);
+        const parStatus = totalNum <= currentParSec ? `Under` : `Over`;
+        voiceEl.textContent = `Voice Coach TTS Readout: “String complete. 4 shots. Draw ${prof.draw}, best split ${prof.split}, total ${prof.total} seconds. ${parStatus} ${currentParSec.toFixed(2)} second PAR.”`;
+      }
+    }
+
+    const VALID_ROUTES = [`ecosystem`, `tacshothud`, `tacshotnode`, `story`, `privacy`];
+
+    function showView(viewId, updateHash) {
+      const targetRoute = VALID_ROUTES.indexOf(viewId) !== -1 ? viewId : `ecosystem`;
+
+      VALID_ROUTES.forEach(function(route) {
+        const panel = document.getElementById(`view-${route}`);
+        if (panel) {
+          if (route === targetRoute) {
+            panel.classList.add('is-visible');
+          } else {
+            panel.classList.remove('is-visible');
+          }
+        }
+      });
+
+      const navMap = {
+        ecosystem: document.getElementById('nav-ecosystem'),
+        story: document.getElementById('nav-story'),
+        privacy: document.getElementById('nav-privacy')
+      };
+
+      Object.keys(navMap).forEach(function(key) {
+        const navEl = navMap[key];
+        if (!navEl) return;
+        const isCurrent = (key === targetRoute) || (key === `ecosystem` && (targetRoute === `tacshothud` || targetRoute === `tacshotnode`));
+        if (isCurrent) {
+          navEl.classList.add('is-active');
+          navEl.setAttribute('aria-current', 'page');
+        } else {
+          navEl.classList.remove('is-active');
+          navEl.removeAttribute('aria-current');
+        }
+      });
+
+      if (updateHash) {
+        const desiredHash = `#${targetRoute}`;
+        if (window.location.hash !== desiredHash) {
+          window.location.hash = desiredHash;
+        }
+      }
+
+      if (typeof window.scrollTo === 'function') {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+    }
+
+    function navigateTo(viewId) {
+      showView(viewId, true);
+    }
+
+    function syncRouteFromHash() {
+      const rawHash = (window.location.hash || '').replace('#', '').toLowerCase();
+      if (VALID_ROUTES.indexOf(rawHash) !== -1) {
+        showView(rawHash, false);
+      } else {
+        showView('ecosystem', false);
+      }
+    }
+
+    window.addEventListener('hashchange', syncRouteFromHash);
+
+    document.addEventListener('DOMContentLoaded', function() {
+      renderEcosystemGrid();
+      updateHudSimulatorUI();
+      syncRouteFromHash();
+    });
+  </script>
+</body>
+</html>
