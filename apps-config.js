@@ -14,9 +14,9 @@ window.TACSHOT_CONFIG = {
   tagline: "100% Offline Tactical & Airsoft Training Ecosystem for Android",
   copyrightYear: "2026",
   links: {
-    youtube: "#youtube",
+    youtube: "https://www.youtube.com/@TacShotSystem",
     tiktok: "#tiktok",
-    github: "https://github.com/vodor48/tacshothud-privacy",
+    
     privacy: "privacy.html"
   },
   apps: [
