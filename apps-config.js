@@ -37,7 +37,7 @@ window.TACSHOT_CONFIG = {
       role: "Free Target Cam & Reflex Node",
       icon: "assets/icons/tacshotnode.png",
       accentColor: "#00E5FF",
-      active: false,
+      active: true,
       statusLabel: "COMING SOON",
       url: "tacshotnode.html",
       playStoreUrl: ""
