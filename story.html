@@ -14,18 +14,17 @@
       color-scheme: dark;
 
       /* Tactical dark charcoal surfaces (no blue undertone) */
-      --background: #0a0c0b;
-      --surface-container-low: #0f1311;
-      --surface-container: #141916;
-      --surface-container-high: #1b221e;
-
+      --background: #0A0C0E;
+      --surface-container-low: #13171B;
+      --surface-container: #161B20;
+      --surface-container-high: #1C2229;
       /* Text */
       --on-surface: #eef2ef;
       --on-surface-variant: #9ba89f;
 
       /* Borders */
-      --outline: #39483e;
-      --outline-variant: #222c25;
+      --outline: rgba(255, 255, 255, 0.16);
+      --outline-variant: rgba(255, 255, 255, 0.08);
 
       /* Tactical Green Accent (#00FF66) */
       --primary: #00ff66;
@@ -105,10 +104,10 @@
       background-color: var(--background);
     }
     body {
-      overflow-x: clip;
+       overflow-x: clip;
       margin: 0;
       padding: 0;
-       background-color: #0A0C0E;
+      background-color: var(--background);
       background-image:
         radial-gradient(circle at 50% 0%, rgba(0, 255, 102, 0.07) 0%, transparent 55%),
         linear-gradient(rgba(255, 255, 255, 0.02) 1px, transparent 1px),
